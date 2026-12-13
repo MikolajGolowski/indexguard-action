@@ -1,0 +1,43 @@
+name: "IndexGuard SEO & AI-Bot Release Gate"
+description: "Fail CI builds when production or preview deploys ship noindex, Disallow: /, staging canonical leaks, or blocked AI crawlers."
+author: "techrelis Sp. z o.o."
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  urls:
+    description: "One or more public URLs to inspect (newline or comma separated)."
+    required: true
+  api_key:
+    description: "Optional IndexGuard CI API key (ig_ci_...) to use authenticated POST /v1/ci-check with higher daily plan quotas."
+    required: false
+    default: ""
+  endpoint:
+    description: "Base URL of the IndexGuard API."
+    required: false
+    default: "https://indexguard.packpasseu.com"
+  fail_on_warning:
+    description: "Fail the workflow on warning verdicts (e.g. cross-domain canonical or missing canonical)."
+    required: false
+    default: "false"
+  fail_on_staging_leak:
+    description: "Fail the workflow when canonical or redirects point to a staging host."
+    required: false
+    default: "true"
+  fail_on_ai_bot_block:
+    description: "Fail the workflow if OAI-SearchBot, GPTBot, ClaudeBot, or PerplexityBot is disallowed in robots.txt."
+    required: false
+    default: "false"
+
+outputs:
+  passed:
+    description: "true if all checked URLs passed the release gate, otherwise false."
+  checked_count:
+    description: "Number of URLs checked."
+  failed_count:
+    description: "Number of URLs that failed the release gate."
+
+runs:
+  using: "node20"
+  main: "index.mjs"
